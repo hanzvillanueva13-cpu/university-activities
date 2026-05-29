@@ -470,7 +470,12 @@ void print_table_row(const std::string& c1, const std::string& c2,
                      int w2, int w3, int w4) {
     // Pad a string to fit a column width and truncate with "…" when too long.
     auto fit = [](const std::string& s, int w) -> std::string {
-        if ((int)s.size() > w - 2) return " " + s.substr(0, w - 4) + "… ";
+        // Truncate the content
+        if ((int)s.size() > w - 2) {
+            return " " + s.substr(0, w - 4) + "…  ";
+        }
+
+        // Keep as is
         return " " + s + std::string(w - 1 - (int)s.size(), ' ');
     };
 
