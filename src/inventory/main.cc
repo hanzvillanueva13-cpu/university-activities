@@ -98,7 +98,19 @@ std::string get_string(const std::string& prompt);
  * @return               The new string typed, or current_value if skipped.
  */
 std::string get_string_or_skip(const std::string& prompt,
-                                const std::string& current_value);
+                               const std::string& current_value);
+
+/**
+ * @brief Same as get_uint but allows skipping by pressing Enter.
+ * Returns the current value unchanged when the user enters nothing.
+ *
+ * @param prompt         Text shown before the input cursor.
+ * @param current_value  The existing value to fall back to on skip.
+ * @return               The new std::uint32_t typed, or current_value if
+ * skipped.
+ */
+std::uint32_t get_uint_or_skip(const std::string& prompt,
+                               std::uint32_t current_value);
 
 /**
  * @brief Trim leading and trailing whitespace from a string in place.
@@ -152,7 +164,8 @@ void show_menu(std::vector<InventoryEntry>& inventory);
  *
  * @param inventory  The list to search.
  * @param name       The name to check for duplicates.
- * @param skip_id    ID of the entry to ignore during the check (default 0 = none).
+ * @param skip_id    ID of the entry to ignore during the check (default 0 =
+ * none).
  * @return           True if the name is already taken, false if it's free.
  */
 bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
@@ -164,12 +177,12 @@ bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
  *
  * @param inventory  The list to check duplicates against.
  * @param prompt     Text shown before the input cursor.
- * @param skip_id    ID of the entry to ignore during duplicate check (default 0 = none).
+ * @param skip_id    ID of the entry to ignore during duplicate check (default 0
+ * = none).
  * @return           A unique, non-empty, trimmed name.
  */
 std::string get_valid_name(const std::vector<InventoryEntry>& inventory,
-                           const std::string& prompt,
-                           std::size_t skip_id = 0);
+                           const std::string& prompt, std::size_t skip_id = 0);
 
 /**
  * @brief Prompt for item details and add it to the inventory.
@@ -231,7 +244,8 @@ void add_item(std::vector<InventoryEntry>& inventory, const Item& item,
  * @return           True on success, false if not found.
  */
 bool update_item(std::vector<InventoryEntry>& inventory, std::size_t id,
-                 const Item& new_item, InventoryError& error);
+                 const Item& new_item, std::uint32_t new_stock,
+                 InventoryError& error);
 
 /**
  * @brief Soft-delete an entry by ID (marks it as archived).
@@ -427,26 +441,62 @@ std::string get_string(const std::string& prompt) {
     }
 }
 
-// Same as string above but optional
+// Same as get_string above but optional
 std::string get_string_or_skip(const std::string& prompt,
-                                const std::string& current_value) {
+                               const std::string& current_value) {
     std::cout << prompt << "(current: " << current_value << ", Enter to skip) ";
 
     std::string input;
 
     if (!std::getline(std::cin, input)) {
         if (std::cin.eof()) throw std::runtime_error("User exit confirmed.");
-        if (std::cin.bad()) throw std::runtime_error("Input failure. Can't read.");
+        if (std::cin.bad())
+            throw std::runtime_error("Input failure. Can't read.");
 
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return current_value; // Stream failure so we keep the original.
+        return current_value;  // Stream failure so we keep the original.
     }
 
     trim(input);
 
-    // Empty means the user pressed Enter to skip so return the original untouched.
+    // Empty means the user pressed Enter to skip so return the original
+    // untouched.
     return input.empty() ? current_value : input;
+}
+
+// Same as get_uint above but optional
+std::uint32_t get_uint_or_skip(const std::string& prompt,
+                               std::uint32_t current_value) {
+    std::cout << prompt << "(current: " << current_value << ", Enter to skip) ";
+
+    std::string input;
+
+    if (!std::getline(std::cin, input)) {
+        if (std::cin.eof()) throw std::runtime_error("User exit confirmed.");
+        if (std::cin.bad())
+            throw std::runtime_error("Input failure. Can't read.");
+
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return current_value;  // Stream failure so we keep the original.
+    }
+
+    trim(input);
+
+    // Empty means the user pressed Enter to skip so return the original
+    // untouched.
+    if (input.empty()) return current_value;
+
+    // Try to parse what they typed as an unsigned integer.
+    try {
+        return static_cast<std::uint32_t>(std::stoul(input));
+    } catch (...) {
+        // Bad input (e.g. "abc") — keep the original and warn.
+        std::cout << Color::RED << "  Invalid input. Keeping current value.\n"
+                  << Color::RESET;
+        return current_value;
+    }
 }
 
 // ===== Table Display Definitions =====
@@ -543,8 +593,7 @@ void show_menu(std::vector<InventoryEntry>& inventory) {
 // skip_id lets modify_item exclude the entry being edited so it
 // doesn't block keeping the same name.
 bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
-                              const std::string& name,
-                              std::size_t skip_id) {
+                       const std::string& name, std::size_t skip_id) {
     for (const auto& e : inventory) {
         if (e.is_archived) continue;  // Archived names are free to reuse.
         if (e.id == skip_id)
@@ -558,8 +607,7 @@ bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
 // Keep prompting until the user enters a name that isn't already taken.
 // Pass skip_id when modifying so the item's current name isn't flagged.
 std::string get_valid_name(const std::vector<InventoryEntry>& inventory,
-                                  const std::string& prompt,
-                                  std::size_t skip_id) {
+                           const std::string& prompt, std::size_t skip_id) {
     std::string name;
 
     while (name.empty()) {
@@ -632,12 +680,15 @@ void modify_item(std::vector<InventoryEntry>& inventory) {
 
     Item new_info;
 
-    // Name is skippable but still duplicate-checked if the user types something.
-    // Pass the current ID so the item's own name isn't flagged as a duplicate.
+    // Name is skippable but still duplicate-checked if the user types
+    // something. Pass the current ID so the item's own name isn't flagged as a
+    // duplicate.
     while (true) {
-        new_info.name = get_string_or_skip("  New Name          : ", old_entry.item.name);
+        new_info.name =
+            get_string_or_skip("  New Name          : ", old_entry.item.name);
 
-        // If they skipped (kept the same name) or typed a unique name, we're good.
+        // If they skipped (kept the same name) or typed a unique name, we're
+        // good.
         if (new_info.name == old_entry.item.name) break;
         if (!is_name_duplicate(inventory, new_info.name, id)) break;
 
@@ -647,10 +698,13 @@ void modify_item(std::vector<InventoryEntry>& inventory) {
                   << Color::RESET;
     }
 
-    new_info.description = get_string_or_skip("  New description   : ", old_entry.item.description);
+    new_info.description = get_string_or_skip("  New description   : ",
+                                              old_entry.item.description);
+    std::uint32_t new_stock =
+        get_uint_or_skip("  New Stock         : ", old_entry.current_stock);
 
     InventoryError err = InventoryError::ItemNotFound;
-    if (!update_item(inventory, id, new_info, err)) {
+    if (!update_item(inventory, id, new_info, new_stock, err)) {
         std::cout << Color::RED << "  Failed to update item.\n" << Color::RESET;
         return;
     }
@@ -802,11 +856,13 @@ void add_item(std::vector<InventoryEntry>& inventory, const Item& item,
 }
 
 bool update_item(std::vector<InventoryEntry>& inventory, std::size_t id,
-                 const Item& new_item, InventoryError& error) {
+                 const Item& new_item, std::uint32_t new_stock,
+                 InventoryError& error) {
     // We check and replace the item information
     for (auto& e : inventory) {
         if (e.id == id) {
             e.item = new_item;
+            e.current_stock = new_stock;
             return true;
         }
     }
