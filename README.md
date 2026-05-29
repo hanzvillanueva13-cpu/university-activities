@@ -9,4 +9,4 @@ For Unix users, install `just` from your package manager and make sure you have 
 
 **WARNING**: I'm using Linux for creating my project so expect my code to not work in Windows.
 
-For Windows users, use `cmake` with C++ compiler like `gcc` or `llvm` then run `cmake --presets=gcc-dbg`.
+For Windows users, use `cmake` with C++ compiler like `gcc` or `llvm` then run `cmake --presets=mingw-dbg`. To check for more possible build options, do `cmake --list-presets`.
