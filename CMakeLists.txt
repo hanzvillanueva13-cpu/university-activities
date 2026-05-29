@@ -5,4 +5,4 @@ project(comprog-proj)
 # add_subdirectory(extern)
 
 # My own projects
-add_subdirectory(src/temperature_monitor)
+add_subdirectory(src/inventory)

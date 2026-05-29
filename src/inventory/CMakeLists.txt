@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.0.0)
-project(temperature_monitor_and_analyzer VERSION 1.0.0 LANGUAGES CXX)
+project(inventory_manager VERSION 1.0.0 LANGUAGES CXX)
 
 # Project Files
 set(
