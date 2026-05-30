@@ -26,14 +26,15 @@
 
 // ===== Terminal Colors =====
 
-namespace Color {
-const char* RESET = "\033[0m";
-const char* RED = "\033[31m";
-const char* GREEN = "\033[32m";
-const char* YELLOW = "\033[33m";
-const char* CYAN = "\033[36m";
-const char* BOLD = "\033[1m";
-}  // namespace Color
+namespace Color
+{
+    const char *RESET = "\033[0m";
+    const char *RED = "\033[31m";
+    const char *GREEN = "\033[32m";
+    const char *YELLOW = "\033[33m";
+    const char *CYAN = "\033[36m";
+    const char *BOLD = "\033[1m";
+} // namespace Color
 
 // ===== Global Constants =====
 
@@ -42,19 +43,22 @@ const std::filesystem::path AUDIT_FILE = "audit.log";
 
 // ===== Data Types =====
 
-struct Item {
+struct Item
+{
     std::string name;
     std::string description;
 };
 
-struct InventoryEntry {
+struct InventoryEntry
+{
     std::size_t id;
     Item item;
     std::uint32_t current_stock;
     bool is_archived;
 };
 
-enum class InventoryError {
+enum class InventoryError
+{
     ItemNotFound,
     FailedToSave,
     FailedToRead,
@@ -69,7 +73,7 @@ enum class InventoryError {
  * @param prompt  Text shown before the input cursor.
  * @return        The integer the user typed.
  */
-int get_int(const std::string& prompt);
+int get_int(const std::string &prompt);
 
 /**
  * @brief Prompt the user and read an unsigned 32-bit integer.
@@ -78,7 +82,7 @@ int get_int(const std::string& prompt);
  * @param prompt  Text shown before the input cursor.
  * @return        The unsigned integer the user typed.
  */
-std::uint32_t get_uint(const std::string& prompt);
+std::uint32_t get_uint(const std::string &prompt);
 
 /**
  * @brief Prompt the user and read a non-empty line of text.
@@ -87,7 +91,7 @@ std::uint32_t get_uint(const std::string& prompt);
  * @param prompt  Text shown before the input cursor.
  * @return        The non-empty string the user typed.
  */
-std::string get_string(const std::string& prompt);
+std::string get_string(const std::string &prompt);
 
 /**
  * @brief Same as get_string but allows skipping by pressing Enter.
@@ -97,8 +101,8 @@ std::string get_string(const std::string& prompt);
  * @param current_value  The existing value to fall back to on skip.
  * @return               The new string typed, or current_value if skipped.
  */
-std::string get_string_or_skip(const std::string& prompt,
-                               const std::string& current_value);
+std::string get_string_or_skip(const std::string &prompt,
+                               const std::string &current_value);
 
 /**
  * @brief Same as get_uint but allows skipping by pressing Enter.
@@ -109,14 +113,14 @@ std::string get_string_or_skip(const std::string& prompt,
  * @return               The new std::uint32_t typed, or current_value if
  * skipped.
  */
-std::uint32_t get_uint_or_skip(const std::string& prompt,
+std::uint32_t get_uint_or_skip(const std::string &prompt,
                                std::uint32_t current_value);
 
 /**
  * @brief Trim leading and trailing whitespace from a string in place.
  * @param s  The string to trim.
  */
-void trim(std::string& s);
+void trim(std::string &s);
 
 // ===== Table Display =====
 
@@ -128,7 +132,7 @@ void trim(std::string& s);
  * @param right  Right-end junction  (e.g. "┐", "┤", "┘").
  * @param c1..c4 Width of each column in characters.
  */
-void print_table_rule(const char* left, const char* mid, const char* right,
+void print_table_rule(const char *left, const char *mid, const char *right,
                       int c1, int c2, int c3, int c4);
 
 /**
@@ -140,8 +144,8 @@ void print_table_rule(const char* left, const char* mid, const char* right,
  * @param w1..w4  Column widths (must match the widths used in
  * print_table_rule).
  */
-void print_table_row(const std::string& c1, const std::string& c2,
-                     const std::string& c3, const std::string& c4, int w1,
+void print_table_row(const std::string &c1, const std::string &c2,
+                     const std::string &c3, const std::string &c4, int w1,
                      int w2, int w3, int w4);
 
 // ===== Menu =====
@@ -152,7 +156,7 @@ void print_table_row(const std::string& c1, const std::string& c2,
  *
  * @param inventory  The live inventory list passed into every action.
  */
-void show_menu(std::vector<InventoryEntry>& inventory);
+void show_menu(std::vector<InventoryEntry> &inventory);
 
 // ===== Menu Actions =====
 // These handle user interaction: they prompt, call a command, show the result.
@@ -168,8 +172,8 @@ void show_menu(std::vector<InventoryEntry>& inventory);
  * none).
  * @return           True if the name is already taken, false if it's free.
  */
-bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
-                       const std::string& name, std::size_t skip_id = 0);
+bool is_name_duplicate(const std::vector<InventoryEntry> &inventory,
+                       const std::string &name, std::size_t skip_id = 0);
 
 /**
  * @brief Keep prompting until the user enters a name that isn't already taken.
@@ -181,38 +185,38 @@ bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
  * = none).
  * @return           A unique, non-empty, trimmed name.
  */
-std::string get_valid_name(const std::vector<InventoryEntry>& inventory,
-                           const std::string& prompt, std::size_t skip_id = 0);
+std::string get_valid_name(const std::vector<InventoryEntry> &inventory,
+                           const std::string &prompt, std::size_t skip_id = 0);
 
 /**
  * @brief Prompt for item details and add it to the inventory.
  * @param inventory  The list to append the new entry to.
  */
-void register_item(std::vector<InventoryEntry>& inventory);
+void register_item(std::vector<InventoryEntry> &inventory);
 
 /**
  * @brief Prompt for an ID and new details, then update that entry.
  * @param inventory  The list to search and update.
  */
-void modify_item(std::vector<InventoryEntry>& inventory);
+void modify_item(std::vector<InventoryEntry> &inventory);
 
 /**
  * @brief Prompt for an ID and soft-delete (archive) that entry.
  * @param inventory  The list to search and archive from.
  */
-void remove_item(std::vector<InventoryEntry>& inventory);
+void remove_item(std::vector<InventoryEntry> &inventory);
 
 /**
  * @brief Print all non-archived entries as a formatted table.
  * @param inventory  The list to display.
  */
-void view_inventory(const std::vector<InventoryEntry>& inventory);
+void view_inventory(const std::vector<InventoryEntry> &inventory);
 
 /**
  * @brief Write the full inventory list to the CSV file on disk.
  * @param inventory  The list to persist.
  */
-void save_inventory(const std::vector<InventoryEntry>& inventory);
+void save_inventory(const std::vector<InventoryEntry> &inventory);
 
 /**
  * @brief Read and print every line from the audit log file.
@@ -231,7 +235,7 @@ void view_audit_logs();
  * @param item       Name and description of the new item.
  * @param stock      Starting stock count.
  */
-void add_item(std::vector<InventoryEntry>& inventory, const Item& item,
+void add_item(std::vector<InventoryEntry> &inventory, const Item &item,
               std::uint32_t stock);
 
 /**
@@ -243,9 +247,9 @@ void add_item(std::vector<InventoryEntry>& inventory, const Item& item,
  * @param error      Set to ItemNotFound when the ID does not exist.
  * @return           True on success, false if not found.
  */
-bool update_item(std::vector<InventoryEntry>& inventory, std::size_t id,
-                 const Item& new_item, std::uint32_t new_stock,
-                 InventoryError& error);
+bool update_item(std::vector<InventoryEntry> &inventory, std::size_t id,
+                 const Item &new_item, std::uint32_t new_stock,
+                 InventoryError &error);
 
 /**
  * @brief Soft-delete an entry by ID (marks it as archived).
@@ -255,8 +259,8 @@ bool update_item(std::vector<InventoryEntry>& inventory, std::size_t id,
  * @param error      Set to ItemNotFound when the ID does not exist.
  * @return           True on success, false if not found.
  */
-bool archive_item(std::vector<InventoryEntry>& inventory, std::size_t id,
-                  InventoryError& error);
+bool archive_item(std::vector<InventoryEntry> &inventory, std::size_t id,
+                  InventoryError &error);
 
 /**
  * @brief Write the inventory to the CSV file, overwriting previous data.
@@ -265,8 +269,8 @@ bool archive_item(std::vector<InventoryEntry>& inventory, std::size_t id,
  * @param error      Set to FailedToSave if the file cannot be opened.
  * @return           True on success, false on file error.
  */
-bool save_inv(const std::vector<InventoryEntry>& inventory,
-              InventoryError& error);
+bool save_inv(const std::vector<InventoryEntry> &inventory,
+              InventoryError &error);
 
 /**
  * @brief Load inventory entries from the CSV file.
@@ -277,7 +281,7 @@ bool save_inv(const std::vector<InventoryEntry>& inventory,
  * @return           True on success or when the file simply doesn't exist;
  *                   false on a hard read error.
  */
-bool read_inv(std::vector<InventoryEntry>& inventory, InventoryError& error);
+bool read_inv(std::vector<InventoryEntry> &inventory, InventoryError &error);
 
 // ===== Logging =====
 // Every log_* function formats a message and passes it to log_to_file.
@@ -289,14 +293,14 @@ bool read_inv(std::vector<InventoryEntry>& inventory, InventoryError& error);
  * @param message  The message to write (no timestamp needed; it's added here).
  * @return         True if written successfully, false on file error.
  */
-bool log_to_file(const std::string& message);
+bool log_to_file(const std::string &message);
 
 /**
  * @brief Log a successful item registration.
  * @param entry  The entry that was just added.
  * @return       True if written, false on file error.
  */
-bool log_registration(const InventoryEntry& entry);
+bool log_registration(const InventoryEntry &entry);
 
 /**
  * @brief Log a successful item modification, recording what changed.
@@ -304,30 +308,32 @@ bool log_registration(const InventoryEntry& entry);
  * @param next  Entry state after the update.
  * @return      True if written, false on file error.
  */
-bool log_modification(const InventoryEntry& prev, const InventoryEntry& next);
+bool log_modification(const InventoryEntry &prev, const InventoryEntry &next);
 
 /**
  * @brief Log a successful item archival.
  * @param entry  The entry that was just archived.
  * @return       True if written, false on file error.
  */
-bool log_archived(const InventoryEntry& entry);
+bool log_archived(const InventoryEntry &entry);
 
 /**
  * @brief Log a successful inventory save.
  * @param inventory  The inventory that was saved (used for the entry count).
  * @return           True if written, false on file error.
  */
-bool log_inv_save(const std::vector<InventoryEntry>& inventory);
+bool log_inv_save(const std::vector<InventoryEntry> &inventory);
 
 // ===== Entry Point =====
 
-int main() {
+int main()
+{
     std::vector<InventoryEntry> inventory;
 
     // Load whatever was saved in a previous session before showing the menu.
     InventoryError err = InventoryError::FailedToRead;
-    if (!read_inv(inventory, err)) {
+    if (!read_inv(inventory, err))
+    {
         std::cout
             << Color::YELLOW
             << "  Warning: could not read inventory file. Starting fresh.\n"
@@ -341,10 +347,12 @@ int main() {
 // ===== Input Helper Definitions =====
 
 // Trims leading and trailing whitespace from a string in place.
-void trim(std::string& s) {
+void trim(std::string &s)
+{
     // Trim leading whitespace
     std::size_t start = s.find_first_not_of(" \t\r\n");
-    if (start == std::string::npos) {
+    if (start == std::string::npos)
+    {
         s.clear();
         return;
     }
@@ -355,13 +363,16 @@ void trim(std::string& s) {
     s.erase(end + 1);
 }
 
-int get_int(const std::string& prompt) {
+int get_int(const std::string &prompt)
+{
     int input;
 
-    while (true) {
+    while (true)
+    {
         std::cout << prompt;
 
-        if (!(std::cin >> input)) {
+        if (!(std::cin >> input))
+        {
             if (std::cin.eof())
                 throw std::runtime_error("User exit confirmed.");
             if (std::cin.bad())
@@ -382,17 +393,22 @@ int get_int(const std::string& prompt) {
     }
 }
 
-std::uint32_t get_uint(const std::string& prompt) {
+std::uint32_t get_uint(const std::string &prompt)
+{
     std::uint32_t input;
 
-    while (true) {
+    while (true)
+    {
         std::cout << prompt;
 
-        if (!(std::cin >> input)) {
-            if (std::cin.eof()) {
+        if (!(std::cin >> input))
+        {
+            if (std::cin.eof())
+            {
                 throw std::runtime_error("User exit confirmed.");
             }
-            if (std::cin.bad()) {
+            if (std::cin.bad())
+            {
                 throw std::runtime_error("Input failure. Can't read.");
             }
 
@@ -409,13 +425,16 @@ std::uint32_t get_uint(const std::string& prompt) {
     }
 }
 
-std::string get_string(const std::string& prompt) {
+std::string get_string(const std::string &prompt)
+{
     std::string input;
 
-    while (true) {
+    while (true)
+    {
         std::cout << prompt;
 
-        if (!std::getline(std::cin, input)) {
+        if (!std::getline(std::cin, input))
+        {
             if (std::cin.eof())
                 throw std::runtime_error("User exit confirmed.");
             if (std::cin.bad())
@@ -430,7 +449,8 @@ std::string get_string(const std::string& prompt) {
         // Trim first
         trim(input);
 
-        if (input.empty()) {
+        if (input.empty())
+        {
             std::cout << Color::RED
                       << "  Input must not be empty. Please try again.\n"
                       << Color::RESET;
@@ -442,20 +462,23 @@ std::string get_string(const std::string& prompt) {
 }
 
 // Same as get_string above but optional
-std::string get_string_or_skip(const std::string& prompt,
-                               const std::string& current_value) {
+std::string get_string_or_skip(const std::string &prompt,
+                               const std::string &current_value)
+{
     std::cout << prompt << "(current: " << current_value << ", Enter to skip) ";
 
     std::string input;
 
-    if (!std::getline(std::cin, input)) {
-        if (std::cin.eof()) throw std::runtime_error("User exit confirmed.");
+    if (!std::getline(std::cin, input))
+    {
+        if (std::cin.eof())
+            throw std::runtime_error("User exit confirmed.");
         if (std::cin.bad())
             throw std::runtime_error("Input failure. Can't read.");
 
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return current_value;  // Stream failure so we keep the original.
+        return current_value; // Stream failure so we keep the original.
     }
 
     trim(input);
@@ -466,32 +489,39 @@ std::string get_string_or_skip(const std::string& prompt,
 }
 
 // Same as get_uint above but optional
-std::uint32_t get_uint_or_skip(const std::string& prompt,
-                               std::uint32_t current_value) {
+std::uint32_t get_uint_or_skip(const std::string &prompt,
+                               std::uint32_t current_value)
+{
     std::cout << prompt << "(current: " << current_value << ", Enter to skip) ";
 
     std::string input;
 
-    if (!std::getline(std::cin, input)) {
-        if (std::cin.eof()) throw std::runtime_error("User exit confirmed.");
+    if (!std::getline(std::cin, input))
+    {
+        if (std::cin.eof())
+            throw std::runtime_error("User exit confirmed.");
         if (std::cin.bad())
             throw std::runtime_error("Input failure. Can't read.");
 
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return current_value;  // Stream failure so we keep the original.
+        return current_value; // Stream failure so we keep the original.
     }
 
     trim(input);
 
     // Empty means the user pressed Enter to skip so return the original
     // untouched.
-    if (input.empty()) return current_value;
+    if (input.empty())
+        return current_value;
 
     // Try to parse what they typed as an unsigned integer.
-    try {
+    try
+    {
         return static_cast<std::uint32_t>(std::stoul(input));
-    } catch (...) {
+    }
+    catch (...)
+    {
         // Bad input (e.g. "abc") — keep the original and warn.
         std::cout << Color::RED << "  Invalid input. Keeping current value.\n"
                   << Color::RESET;
@@ -501,27 +531,35 @@ std::uint32_t get_uint_or_skip(const std::string& prompt,
 
 // ===== Table Display Definitions =====
 
-void print_table_rule(const char* left, const char* mid, const char* right,
-                      int c1, int c2, int c3, int c4) {
+void print_table_rule(const char *left, const char *mid, const char *right,
+                      int c1, int c2, int c3, int c4)
+{
     // This just print lines
     std::cout << left;
-    for (int i = 0; i < c1; i++) std::cout << "─";
+    for (int i = 0; i < c1; i++)
+        std::cout << "─";
     std::cout << mid;
-    for (int i = 0; i < c2; i++) std::cout << "─";
+    for (int i = 0; i < c2; i++)
+        std::cout << "─";
     std::cout << mid;
-    for (int i = 0; i < c3; i++) std::cout << "─";
+    for (int i = 0; i < c3; i++)
+        std::cout << "─";
     std::cout << mid;
-    for (int i = 0; i < c4; i++) std::cout << "─";
+    for (int i = 0; i < c4; i++)
+        std::cout << "─";
     std::cout << right << "\n";
 }
 
-void print_table_row(const std::string& c1, const std::string& c2,
-                     const std::string& c3, const std::string& c4, int w1,
-                     int w2, int w3, int w4) {
+void print_table_row(const std::string &c1, const std::string &c2,
+                     const std::string &c3, const std::string &c4, int w1,
+                     int w2, int w3, int w4)
+{
     // Pad a string to fit a column width and truncate with "…" when too long.
-    auto fit = [](const std::string& s, int w) -> std::string {
+    auto fit = [](const std::string &s, int w) -> std::string
+    {
         // Truncate the content
-        if ((int)s.size() > w - 2) {
+        if ((int)s.size() > w - 2)
+        {
             return " " + s.substr(0, w - 4) + "…  ";
         }
 
@@ -535,10 +573,12 @@ void print_table_row(const std::string& c1, const std::string& c2,
 
 // ===== Menu Definition =====
 
-void show_menu(std::vector<InventoryEntry>& inventory) {
+void show_menu(std::vector<InventoryEntry> &inventory)
+{
     // Loop here instead of recursing — recursing would grow the stack
     // every time the user picks an action.
-    while (true) {
+    while (true)
+    {
         std::cout << '\n'
                   << Color::BOLD << Color::CYAN << "┎───────────────────────┒\n"
                   << "┃  Inventory System <3  ┃\n"
@@ -557,32 +597,33 @@ void show_menu(std::vector<InventoryEntry>& inventory) {
 
         std::uint32_t choice = get_uint("  $>: ");
 
-        switch (choice) {
-            case 1:
-                register_item(inventory);
-                break;
-            case 2:
-                modify_item(inventory);
-                break;
-            case 3:
-                remove_item(inventory);
-                break;
-            case 4:
-                view_inventory(inventory);
-                break;
-            case 5:
-                save_inventory(inventory);
-                break;
-            case 6:
-                view_audit_logs();
-                break;
-            default:
-                std::cout << '\n'
-                          << Color::GREEN
-                          << "  Exiting. Thank you for using the application!\n"
-                          << Color::RESET << '\n';
-                save_inventory(inventory);
-                return;  // The only exit from the loop.
+        switch (choice)
+        {
+        case 1:
+            register_item(inventory);
+            break;
+        case 2:
+            modify_item(inventory);
+            break;
+        case 3:
+            remove_item(inventory);
+            break;
+        case 4:
+            view_inventory(inventory);
+            break;
+        case 5:
+            save_inventory(inventory);
+            break;
+        case 6:
+            view_audit_logs();
+            break;
+        default:
+            std::cout << '\n'
+                      << Color::GREEN
+                      << "  Exiting. Thank you for using the application!\n"
+                      << Color::RESET << '\n';
+            save_inventory(inventory);
+            return; // The only exit from the loop.
         }
     }
 }
@@ -592,13 +633,17 @@ void show_menu(std::vector<InventoryEntry>& inventory) {
 // Check if a name is already used by a non-archived entry.
 // skip_id lets modify_item exclude the entry being edited so it
 // doesn't block keeping the same name.
-bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
-                       const std::string& name, std::size_t skip_id) {
-    for (const auto& e : inventory) {
-        if (e.is_archived) continue;  // Archived names are free to reuse.
+bool is_name_duplicate(const std::vector<InventoryEntry> &inventory,
+                       const std::string &name, std::size_t skip_id)
+{
+    for (const auto &e : inventory)
+    {
+        if (e.is_archived)
+            continue; // Archived names are free to reuse.
         if (e.id == skip_id)
-            continue;  // Skip the entry currently being modified.
-        if (e.item.name == name) return true;
+            continue; // Skip the entry currently being modified.
+        if (e.item.name == name)
+            return true;
     }
 
     return false;
@@ -606,23 +651,39 @@ bool is_name_duplicate(const std::vector<InventoryEntry>& inventory,
 
 // Keep prompting until the user enters a name that isn't already taken.
 // Pass skip_id when modifying so the item's current name isn't flagged.
-std::string get_valid_name(const std::vector<InventoryEntry>& inventory,
-                           const std::string& prompt, std::size_t skip_id) {
+std::string get_valid_name(const std::vector<InventoryEntry> &inventory,
+                           const std::string &prompt, std::size_t skip_id)
+{
     std::string name;
 
-    while (name.empty()) {
+    while (true)
+    {
         name = get_string(prompt);
 
-        if (is_name_duplicate(inventory, name, skip_id)) {
+        // Make sure that the name must contain a character
+        // So we check if a "character" that is not a number exists.
+        auto it = name.find_first_not_of("1234567890");
+        if (it == std::string::npos) {
+            // No character has been found
+            std::cout << Color::RED
+                      << "Invalid name. Must at least contain a letter character.\n"
+                      << Color::RESET;
+            continue;
+        }
+
+        if (is_name_duplicate(inventory, name, skip_id))
+        {
             // We got a copy, prevent copies
-            // Clear the name inputted to make them retry
-            name.clear();
+            // Make them retry
+            continue;
 
             // Then warn the user about it
             std::cout << Color::RED
                       << "  A product with same name already exists.\n"
                       << Color::RESET;
-        } else {
+        }
+        else
+        {
             break;
         }
     }
@@ -630,7 +691,8 @@ std::string get_valid_name(const std::vector<InventoryEntry>& inventory,
     return name;
 }
 
-void register_item(std::vector<InventoryEntry>& inventory) {
+void register_item(std::vector<InventoryEntry> &inventory)
+{
     std::cout << "\n"
               << Color::BOLD << Color::CYAN << "  [ Register New Item ]\n"
               << Color::RESET;
@@ -654,7 +716,8 @@ void register_item(std::vector<InventoryEntry>& inventory) {
     log_registration(inventory.back());
 }
 
-void modify_item(std::vector<InventoryEntry>& inventory) {
+void modify_item(std::vector<InventoryEntry> &inventory)
+{
     std::cout << "\n"
               << Color::BOLD << Color::CYAN << "  [ Modify Item ]\n"
               << Color::RESET;
@@ -665,16 +728,20 @@ void modify_item(std::vector<InventoryEntry>& inventory) {
     // Get the old info now so we can log the before/after diff.
     InventoryEntry old_entry;
     bool found = false;
-    for (const auto& e : inventory) {
-        if (e.id == id) {
+    for (const auto &e : inventory)
+    {
+        if (e.id == id)
+        {
             old_entry = e;
             found = true;
             break;
         }
     }
 
-    if (!found) {
-        std::cout << Color::RED << "  Item not found.\n" << Color::RESET;
+    if (!found)
+    {
+        std::cout << Color::RED << "  Item not found.\n"
+                  << Color::RESET;
         return;
     }
 
@@ -683,14 +750,17 @@ void modify_item(std::vector<InventoryEntry>& inventory) {
     // Name is skippable but still duplicate-checked if the user types
     // something. Pass the current ID so the item's own name isn't flagged as a
     // duplicate.
-    while (true) {
+    while (true)
+    {
         new_info.name =
             get_string_or_skip("  New Name          : ", old_entry.item.name);
 
         // If they skipped (kept the same name) or typed a unique name, we're
         // good.
-        if (new_info.name == old_entry.item.name) break;
-        if (!is_name_duplicate(inventory, new_info.name, id)) break;
+        if (new_info.name == old_entry.item.name)
+            break;
+        if (!is_name_duplicate(inventory, new_info.name, id))
+            break;
 
         // They typed a name that belongs to a different item reject it.
         std::cout << Color::RED
@@ -704,23 +774,29 @@ void modify_item(std::vector<InventoryEntry>& inventory) {
         get_uint_or_skip("  New Stock         : ", old_entry.current_stock);
 
     InventoryError err = InventoryError::ItemNotFound;
-    if (!update_item(inventory, id, new_info, new_stock, err)) {
-        std::cout << Color::RED << "  Failed to update item.\n" << Color::RESET;
+    if (!update_item(inventory, id, new_info, new_stock, err))
+    {
+        std::cout << Color::RED << "  Failed to update item.\n"
+                  << Color::RESET;
         return;
     }
 
     // Find the updated entry to pass both sides to the logger.
-    for (const auto& e : inventory) {
-        if (e.id == id) {
+    for (const auto &e : inventory)
+    {
+        if (e.id == id)
+        {
             log_modification(old_entry, e);
             break;
         }
     }
 
-    std::cout << Color::GREEN << "  Item updated.\n" << Color::RESET;
+    std::cout << Color::GREEN << "  Item updated.\n"
+              << Color::RESET;
 }
 
-void remove_item(std::vector<InventoryEntry>& inventory) {
+void remove_item(std::vector<InventoryEntry> &inventory)
+{
     std::cout << "\n"
               << Color::BOLD << Color::CYAN << "  [ Archive Item ]\n"
               << Color::RESET;
@@ -730,16 +806,20 @@ void remove_item(std::vector<InventoryEntry>& inventory) {
     // Get old info before archiving so the logger has the name.
     InventoryEntry old_entry;
     bool found = false;
-    for (const auto& e : inventory) {
-        if (e.id == id) {
+    for (const auto &e : inventory)
+    {
+        if (e.id == id)
+        {
             old_entry = e;
             found = true;
             break;
         }
     }
 
-    if (!found) {
-        std::cout << Color::RED << "  Item not found.\n" << Color::RESET;
+    if (!found)
+    {
+        std::cout << Color::RED << "  Item not found.\n"
+                  << Color::RESET;
         return;
     }
 
@@ -747,10 +827,12 @@ void remove_item(std::vector<InventoryEntry>& inventory) {
     archive_item(inventory, id, err);
     log_archived(old_entry);
 
-    std::cout << Color::GREEN << "  Item archived.\n" << Color::RESET;
+    std::cout << Color::GREEN << "  Item archived.\n"
+              << Color::RESET;
 }
 
-void view_inventory(const std::vector<InventoryEntry>& inventory) {
+void view_inventory(const std::vector<InventoryEntry> &inventory)
+{
     // How wide should the column be for each columns
     // These are magic numbers btw feel free to change it
     const int W_ID = 6;
@@ -758,7 +840,8 @@ void view_inventory(const std::vector<InventoryEntry>& inventory) {
     const int W_DESC = 30;
     const int W_STCK = 10;
 
-    std::cout << "\n" << Color::BOLD << Color::CYAN;
+    std::cout << "\n"
+              << Color::BOLD << Color::CYAN;
     print_table_rule("┌", "┬", "┐", W_ID, W_NAME, W_DESC, W_STCK);
     print_table_row("ID", "Name", "Description", "Stock", W_ID, W_NAME, W_DESC,
                     W_STCK);
@@ -767,9 +850,11 @@ void view_inventory(const std::vector<InventoryEntry>& inventory) {
 
     // Print if no item to show
     bool any_visible = false;
-    for (const auto& e : inventory) {
+    for (const auto &e : inventory)
+    {
         // Skip 'deleted' items
-        if (e.is_archived) continue;
+        if (e.is_archived)
+            continue;
 
         // Print the row
         print_table_row(std::to_string(e.id), e.item.name, e.item.description,
@@ -778,7 +863,8 @@ void view_inventory(const std::vector<InventoryEntry>& inventory) {
         any_visible = true;
     }
 
-    if (!any_visible) {
+    if (!any_visible)
+    {
         // Center a message across the full table width.
         std::string msg = "No items in inventory.";
         int total = W_ID + W_NAME + W_DESC + W_STCK + 3;
@@ -797,11 +883,13 @@ void view_inventory(const std::vector<InventoryEntry>& inventory) {
     std::cout << Color::RESET << "\n";
 }
 
-void save_inventory(const std::vector<InventoryEntry>& inventory) {
+void save_inventory(const std::vector<InventoryEntry> &inventory)
+{
     // We call a function in-charge of manipulating the inventory
     // Then we check for error and show it to the user.
     InventoryError err = InventoryError::FailedToSave;
-    if (!save_inv(inventory, err)) {
+    if (!save_inv(inventory, err))
+    {
         std::cout << Color::RED << "  Failed to save inventory.\n"
                   << Color::RESET;
         return;
@@ -813,16 +901,20 @@ void save_inventory(const std::vector<InventoryEntry>& inventory) {
     log_inv_save(inventory);
 }
 
-void view_audit_logs() {
+void view_audit_logs()
+{
     // Check if file exist
-    if (!std::filesystem::exists(AUDIT_FILE)) {
-        std::cout << Color::YELLOW << "  No audit log found.\n" << Color::RESET;
+    if (!std::filesystem::exists(AUDIT_FILE))
+    {
+        std::cout << Color::YELLOW << "  No audit log found.\n"
+                  << Color::RESET;
         return;
     }
 
     // Open the file
     std::ifstream file(AUDIT_FILE);
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         std::cout << Color::RED << "  Could not open audit log.\n"
                   << Color::RESET;
         return;
@@ -834,7 +926,8 @@ void view_audit_logs() {
 
     // Print line-by-line
     std::string line;
-    while (std::getline(file, line)) {
+    while (std::getline(file, line))
+    {
         std::cout << "  " << line << "\n";
     }
 
@@ -843,8 +936,9 @@ void view_audit_logs() {
 
 // ===== Inventory Command Definitions =====
 
-void add_item(std::vector<InventoryEntry>& inventory, const Item& item,
-              std::uint32_t stock) {
+void add_item(std::vector<InventoryEntry> &inventory, const Item &item,
+              std::uint32_t stock)
+{
     InventoryEntry entry;
     entry.id = inventory.size() + 1;
     entry.item = item;
@@ -855,12 +949,15 @@ void add_item(std::vector<InventoryEntry>& inventory, const Item& item,
     inventory.push_back(entry);
 }
 
-bool update_item(std::vector<InventoryEntry>& inventory, std::size_t id,
-                 const Item& new_item, std::uint32_t new_stock,
-                 InventoryError& error) {
+bool update_item(std::vector<InventoryEntry> &inventory, std::size_t id,
+                 const Item &new_item, std::uint32_t new_stock,
+                 InventoryError &error)
+{
     // We check and replace the item information
-    for (auto& e : inventory) {
-        if (e.id == id) {
+    for (auto &e : inventory)
+    {
+        if (e.id == id)
+        {
             e.item = new_item;
             e.current_stock = new_stock;
             return true;
@@ -871,11 +968,14 @@ bool update_item(std::vector<InventoryEntry>& inventory, std::size_t id,
     return false;
 }
 
-bool archive_item(std::vector<InventoryEntry>& inventory, std::size_t id,
-                  InventoryError& error) {
+bool archive_item(std::vector<InventoryEntry> &inventory, std::size_t id,
+                  InventoryError &error)
+{
     // We check and archive
-    for (auto& e : inventory) {
-        if (e.id == id) {
+    for (auto &e : inventory)
+    {
+        if (e.id == id)
+        {
             e.is_archived = true;
             return true;
         }
@@ -885,12 +985,14 @@ bool archive_item(std::vector<InventoryEntry>& inventory, std::size_t id,
     return false;
 }
 
-bool save_inv(const std::vector<InventoryEntry>& inventory,
-              InventoryError& error) {
+bool save_inv(const std::vector<InventoryEntry> &inventory,
+              InventoryError &error)
+{
     // We open the file while erasing previous content through `std::ios::trunc`
     std::ofstream file(INVENTORY_FILE, std::ios::trunc);
 
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         error = InventoryError::FailedToSave;
         return false;
     }
@@ -899,7 +1001,8 @@ bool save_inv(const std::vector<InventoryEntry>& inventory,
     file << "id,name,description,total_stock,is_archived\n";
 
     // Now we save each item in the inventory per row
-    for (const auto& e : inventory) {
+    for (const auto &e : inventory)
+    {
         file << e.id << "," << e.item.name << "," << e.item.description << ","
              << e.current_stock << "," << (e.is_archived ? "1" : "0") << "\n";
     }
@@ -907,19 +1010,23 @@ bool save_inv(const std::vector<InventoryEntry>& inventory,
     return file.good();
 }
 
-bool read_inv(std::vector<InventoryEntry>& inventory, InventoryError& error) {
-    if (!std::filesystem::exists(INVENTORY_FILE)) return true;  // First run OK.
+bool read_inv(std::vector<InventoryEntry> &inventory, InventoryError &error)
+{
+    if (!std::filesystem::exists(INVENTORY_FILE))
+        return true; // First run OK.
 
     std::ifstream file(INVENTORY_FILE);
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         error = InventoryError::FailedToRead;
         return false;
     }
 
     std::string line;
-    std::getline(file, line);  // Skip the CSV header row.
+    std::getline(file, line); // Skip the CSV header row.
 
-    while (std::getline(file, line)) {
+    while (std::getline(file, line))
+    {
         std::stringstream ss(line);
         std::string col;
         InventoryEntry e;
@@ -948,18 +1055,21 @@ bool read_inv(std::vector<InventoryEntry>& inventory, InventoryError& error) {
 
 // ===== Logging Definitions =====
 
-static std::string current_timestamp() {
+static std::string current_timestamp()
+{
     std::time_t now = std::time(nullptr);
     char buf[20];
     std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
     return buf;
 }
 
-bool log_to_file(const std::string& message) {
+bool log_to_file(const std::string &message)
+{
     // We open the file then read the previous content
     // then append our insertion to it
     std::ofstream file(AUDIT_FILE, std::ios::app);
-    if (!file.is_open()) return false;
+    if (!file.is_open())
+        return false;
 
     // Now we really save the content per line
     file << "[" << current_timestamp() << "] " << message << "\n";
@@ -968,7 +1078,8 @@ bool log_to_file(const std::string& message) {
     return file.good();
 }
 
-bool log_registration(const InventoryEntry& entry) {
+bool log_registration(const InventoryEntry &entry)
+{
     std::string msg = "REGISTER | id=" + std::to_string(entry.id) +
                       " | name=\"" + entry.item.name + "\"" +
                       " | stock=" + std::to_string(entry.current_stock) +
@@ -976,21 +1087,25 @@ bool log_registration(const InventoryEntry& entry) {
     return log_to_file(msg);
 }
 
-bool log_modification(const InventoryEntry& prev, const InventoryEntry& next) {
+bool log_modification(const InventoryEntry &prev, const InventoryEntry &next)
+{
     std::string msg = "MODIFY   | id=" + std::to_string(prev.id);
 
     // Only record fields that actually changed.
-    if (prev.item.name != next.item.name) {
+    if (prev.item.name != next.item.name)
+    {
         msg +=
             " | name=\"" + prev.item.name + "\" -> \"" + next.item.name + "\"";
     }
 
-    if (prev.item.description != next.item.description) {
+    if (prev.item.description != next.item.description)
+    {
         msg += " | desc=\"" + prev.item.description + "\" -> \"" +
                next.item.description + "\"";
     }
 
-    if (prev.current_stock != next.current_stock) {
+    if (prev.current_stock != next.current_stock)
+    {
         msg += " | stock=" + std::to_string(prev.current_stock) + " -> " +
                std::to_string(next.current_stock);
     }
@@ -999,13 +1114,15 @@ bool log_modification(const InventoryEntry& prev, const InventoryEntry& next) {
     return log_to_file(msg);
 }
 
-bool log_archived(const InventoryEntry& entry) {
+bool log_archived(const InventoryEntry &entry)
+{
     std::string msg = "ARCHIVE  | id=" + std::to_string(entry.id) +
                       " | name=\"" + entry.item.name + "\"" + " | OK";
     return log_to_file(msg);
 }
 
-bool log_inv_save(const std::vector<InventoryEntry>& inventory) {
+bool log_inv_save(const std::vector<InventoryEntry> &inventory)
+{
     std::string msg =
         "SAVE     | entries=" + std::to_string(inventory.size()) + " | OK";
     return log_to_file(msg);
